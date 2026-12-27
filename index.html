@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#cfe8ff">
 <meta name="robots" content="noindex,nofollow">
 <title>Frida &amp; Mimi</title>
-<meta name="claude:search" content="Kinderspiel-Sammlung für Kinder ab etwa drei Jahren mit der Eisprinzessin Frida und der Katze Mimi. Zehn Minispiele mit Sprachausgabe: Anziehen, Zählen, Verstecken, Memory, Ausmalen, Schatten, Eisdiele, Xylophon, Ballons und Puzzle. Wintermärchen-Look mit Polarlicht, Schneefall, Bonbon-Knöpfen und Partikel-Belohnungen. Das Kind wird mit seinem Namen angesprochen, ohne Werbung.">
+<meta name="claude:search" content="Kinderspiel-Sammlung für Kinder ab etwa drei Jahren mit der Eisprinzessin Frida und der Katze Mimi. Zehn Minispiele mit Sprachausgabe: Anziehen, Zählen, Verstecken, Memory, Ausmalen, Schatten, Eisdiele, Xylophon, Ballons und Puzzle. Wintermärchen-Look mit Polarlicht, Schneefall, Bonbon-Knöpfen und Partikel-Belohnungen. Eine freundliche Stimme sagt alles an, ohne Werbung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -71,11 +71,6 @@ header.hide{display:none}
 .title span.amp{color:#ffd43b}
 @keyframes letterIn{from{transform:translateY(-60px) scale(.4);opacity:0}}
 @keyframes wave{50%{transform:translateY(-6px)}}
-.namebox{margin-top:16px;border-radius:40px;padding:6px}
-.namebox input{font-size:26px;font-weight:600;padding:12px 18px;border-radius:34px;border:none;background:rgba(255,255,255,.85);color:var(--ink);width:min(70vw,320px);text-align:center;outline:none}
-.namebox input:focus{box-shadow:0 0 0 4px #b9a2ff}
-.hello{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:clamp(28px,5.4vmin,44px);font-weight:700;color:#ff4f93;text-shadow:0 3px 0 #fff}
-.hello button{width:48px;height:48px;border-radius:50%;font-size:22px;padding:0}
 .duo{display:flex;align-items:flex-end;gap:6px;margin-top:6px}
 .duo .princess{width:min(36vmin,230px)}
 .duo .cat{width:min(21vmin,140px);margin-bottom:16px}
@@ -312,8 +307,6 @@ header.hide{display:none}
 
 <section class="screen on" id="start">
   <h1 class="title" id="title" aria-label="Frida und Mimi"></h1>
-  <div class="hello hidden" id="hello"><span id="helloTxt"></span><button class="candy" id="nameEdit" aria-label="Name ändern"><span style="position:relative;z-index:1">✏️</span></button></div>
-  <form class="namebox glass hidden" id="nameBox"><input id="nameIn" placeholder="Wie heißt du?" maxlength="20" autocomplete="off" enterkeyhint="done"></form>
   <div class="duo"><div id="startPrincess"></div><div id="startCat"></div></div>
   <button class="play candy" id="playBtn" aria-label="Los"><svg viewBox="0 0 40 40"><path d="M10 6Q10 3 13 4.6L34 17.4Q37 20 34 22.6L13 35.4Q10 37 10 34Z" fill="#fff"/></svg></button>
 </section>
@@ -403,6 +396,28 @@ const center=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y
 const STAR_SVG='<svg viewBox="0 0 40 40"><path d="M20 3l5 10.6 11.6 1.5-8.5 8 2.2 11.5L20 29l-10.3 5.6 2.2-11.5-8.5-8L15 13.6z" fill="url(#gStar)" stroke="#e89a00" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 15l4-1" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></svg>';
 $('#starIcon').innerHTML=STAR_SVG;
 
+/* ---------- Texte (alle Ansagen laufen hierüber, allPhrases() listet jede mögliche) ---------- */
+const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+const T={start:'Hallo! Was möchtest du spielen?',again:'Was möchtest du jetzt spielen?',
+  count:n=>(n===1?'Eine Schneeflocke':cap(WORD[n])+' Schneeflocken')+'! Super gemacht!',
+  oh:x=>'Oh, '+x+'!',shadowOk:x=>'Richtig! Das ist '+x+'!',hasAlready:f=>f+' hast du schon!',
+  notOrdered:f=>'Hmm, '+f+' hat Mimi nicht bestellt. Schau in die Blase!',
+  tapBalloons:c=>'Tippe die '+c+' Ballons!',allBalloons:c=>'Super! Alle '+c+' Ballons!',isColor:c=>'Der ist '+c.toLowerCase()+'.',
+  order:(names,first)=>[first?'Hallo, ich bin Mimi!':null,'Ich möchte ein Eis mit',...names.flatMap((n,i)=>i&&i===names.length-1?['und',n]:[n]),'bitte!']};
+const FIXED=['Zieh Prinzessin Frida an! Tippe auf die Farben.','Hokuspokus! Wunderschön!',
+  'Tippe alle Schneeflocken an!','Wie viele Schneeflocken siehst du?','Lass uns zusammen zählen!','Wie viele sind es?',
+  'Mimi die Katze hat sich versteckt. Hinter welcher Tür ist sie?','Mimi versteckt sich wieder. Wo ist sie?','Miau! Da ist Mimi! Gefunden!',
+  'Finde immer zwei gleiche Bilder!','Jetzt mit mehr Karten! Finde die Paare!','Ein Paar!','Alle Paare gefunden! Toll!',
+  'Such dir eine Farbe aus und tippe auf das Bild!','Was für ein schönes Bild!','Ein neues Bild!',
+  'Welcher Schatten gehört zu diesem Bild?','Und welcher Schatten passt hier?','Hmm, der passt nicht.',
+  'Mmmh, lecker! Danke schön!','Spiel deine eigene Musik!','Hör gut zu und spiel nach!','Hör nochmal gut zu!','Super! Genau richtig!',
+  'Tippe zwei Teile an, dann tauschen sie. Mach das Bild von Frida wieder ganz!','Ein neues Puzzle!','Das Bild ist fertig! Toll gemacht!'];
+function allPhrases(){const a=[T.start,T.again,...FIXED,...WORD.slice(1),
+  ...DRESS.map(o=>o.n),...HAIR.map(o=>o.n),...ACC.map(o=>o.n),...PAL.map(o=>o[1]),...ITEMS.map(o=>o[1]),
+  ...[1,2,3,4,5,6,7].map(T.count),...THINGS.map(t=>T.oh(t[1])),...SH.map(o=>T.shadowOk(o[1])),
+  ...FL.map(f=>f[1]),...FL.map(f=>T.hasAlready(f[1])),...FL.map(f=>T.notOrdered(f[1])),'Hallo, ich bin Mimi!','Ich möchte ein Eis mit','und','bitte!',
+  ...BC.map(c=>T.tapBalloons(c[2])),...BC.map(c=>T.allBalloons(c[2])),...BC.map(c=>T.isColor(c[1]))];return[...new Set(a)]}
+
 /* ---------- Speicher ---------- */
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
@@ -411,8 +426,23 @@ let voice=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>x.lang&&x.lang.toLowerCase().startsWith('de'));
   voice=v.find(x=>/google/i.test(x.name))||v.find(x=>/katja|hedda|anna|petra|female/i.test(x.name))||v[0]||null}catch(e){}}
 try{if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}}catch(e){}
-function say(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';if(voice)u.voice=voice;u.rate=.9;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+function tts(t,done){try{if(!('speechSynthesis' in window)){done&&done();return}
+  const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';if(voice)u.voice=voice;u.rate=.9;u.pitch=1.15;let fin=false;const end=()=>{if(!fin){fin=true;done&&done()}};
+  u.onend=end;u.onerror=end;speechSynthesis.speak(u)}catch(e){done&&done()}}
+/* Ansagen: Tondateien aus audio/manifest.json (Text -> Datei). Fehlt eine Datei, spricht die Browserstimme. */
+let VOICE={},voiceSrc=null,voiceTok=0;const bufCache={};
+const voiceReady=fetch('audio/manifest.json').then(r=>r.ok?r.json():{}).then(m=>{VOICE=m||{}}).catch(()=>{});
+function loadBuf(f){if(!bufCache[f]){bufCache[f]=fetch('audio/'+f).then(r=>{if(!r.ok)throw new Error(f);return r.arrayBuffer()})
+  .then(b=>new Promise((res,rej)=>audio().decodeAudioData(b,res,rej)));bufCache[f].catch(()=>{delete bufCache[f]})}return bufCache[f]}
+function stopVoice(){voiceTok++;if(voiceSrc){voiceSrc.onended=null;try{voiceSrc.stop()}catch(e){}voiceSrc=null}try{speechSynthesis.cancel()}catch(e){}}
+function sayQ(list){stopVoice();const tok=voiceTok;let i=0;list=list.filter(Boolean);
+  const next=()=>{if(tok!==voiceTok||i>=list.length)return;const t=list[i++],f=VOICE[t];
+    if(!f){if(Object.keys(VOICE).length)console.warn('Ansage fehlt:',t);tts(t,next);return}
+    loadBuf(f).then(buf=>{if(tok!==voiceTok)return;const a=audio(),src=a.createBufferSource();src.buffer=buf;src.connect(a.destination);
+      src.onended=()=>{if(voiceSrc===src)voiceSrc=null;next()};voiceSrc=src;src.start()}).catch(()=>tts(t,next))};
+  voiceReady.then(next)}
+function say(t){sayQ([t])}
+function prefetchVoice(){voiceReady.then(()=>{const fs=[...new Set(Object.values(VOICE))];let k=0;const go=()=>{if(k<fs.length)loadBuf(fs[k++]).catch(()=>{}).finally(go)};go();go();go()})}
 
 /* ---------- Töne ---------- */
 let ac,noiseBuf;
@@ -492,7 +522,7 @@ function celebrate(el,o={}){const p=el&&el.getBoundingClientRect?center(el):(el|
 /* ---------- Figuren ---------- */
 const DRESS=[{c:'#7fc8f8',n:'Hellblau'},{c:'#3a6ff7',n:'Blau'},{c:'#f78fb3',n:'Rosa'},{c:'#b388eb',n:'Lila'},{c:'#4cd4b0',n:'Türkis'},{c:'#ffd166',n:'Gelb'}];
 const HAIR=[{c:'#f7e7a6',n:'Blonde Haare'},{c:'#8b5a2b',n:'Braune Haare'},{c:'#e5533d',n:'Rote Haare'},{c:'#33303f',n:'Schwarze Haare'}];
-const ACC=[{k:'crown',i:'👑',n:'Krone'},{k:'tiara',i:'❄️',n:'Eis-Diadem'},{k:'flower',i:'🌸',n:'Blume'},{k:'bow',i:'🎀',n:'Schleife'}];
+const ACC=[{k:'crown',i:'👑',n:'Krone'},{k:'tiara',i:'❄️',n:'Eis-Diadem'},{k:'flower',i:'🌸',n:'Blümchen'},{k:'bow',i:'🎀',n:'Schleife'}];
 let st={dress:0,hair:0,acc:1};try{const o=JSON.parse(store.get('fm_kleid')||'null');if(o&&DRESS[o.dress]&&HAIR[o.hair]&&ACC[o.acc])st=o}catch(e){}
 function accSVG(k){
   if(k==='crown')return '<path d="M79 50 L83 30 L92 42 L100 25 L108 42 L117 30 L121 50 Z" fill="url(#gStar)" stroke="#e0a800" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="44" r="3.5" fill="#ff5c8a"/><circle cx="88" cy="46" r="2.5" fill="#4cc3ff"/><circle cx="112" cy="46" r="2.5" fill="#4cc3ff"/><path d="M85 36 l2 6" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>';
@@ -552,18 +582,9 @@ function show(id){clearTimers();const scr=$('#'+id);document.querySelectorAll('.
   if(!RM){const R=Math.hypot(innerWidth,innerHeight);
     scr.animate([{clipPath:`circle(0px at ${lastTap.x}px ${lastTap.y}px)`},{clipPath:`circle(${R}px at ${lastTap.x}px ${lastTap.y}px)`}],{duration:720,easing:'cubic-bezier(.22,1,.36,1)'});whoosh()}
   popIn(scr)}
-let kid=(store.get('fm_name')||'').trim();
-function cheer(t){say(kid&&Math.random()<.6?t.replace(/!\s*$/,', '+kid+'!'):t)}
-function showName(){const has=!!kid;$('#hello').classList.toggle('hidden',!has);$('#nameBox').classList.toggle('hidden',has);
-  $('#helloTxt').textContent=has?'Hallo, '+kid+'!':'';if(!has)$('#nameIn').value=''}
-function saveName(){const v=$('#nameIn').value.replace(/\s+/g,' ').trim().slice(0,20);if(v){kid=v.charAt(0).toUpperCase()+v.slice(1);store.set('fm_name',kid)}showName()}
-$('#nameBox').onsubmit=e=>{e.preventDefault();saveName();$('#nameIn').blur();if(kid){say('Hallo '+kid+'!');const h=$('#hello');burst(center(h).x,center(h).y,{n:18,shapes:['heart','star']})}};
-$('#nameEdit').onclick=()=>{kid='';store.set('fm_name','');showName();$('#nameIn').focus()};
-showName();
-$('#playBtn').onclick=()=>{try{if(!$('#nameBox').classList.contains('hidden'))saveName()}catch(e){}
-  show('home');chime();say(kid?'Hallo '+kid+'! Was möchtest du spielen?':'Hallo! Was möchtest du spielen?');
+$('#playBtn').onclick=()=>{show('home');chime();say(T.start);prefetchVoice();
   try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}};
-$('#homeBtn').onclick=()=>{soft();if(current==='home'){show('start');showName();return}say(kid?'Was möchtest du jetzt spielen, '+kid+'?':'Was möchtest du jetzt spielen?');show('home')};
+$('#homeBtn').onclick=()=>{soft();if(current==='home'){stopVoice();show('start');return}say(T.again);show('home')};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{blip();show(b.dataset.go)});
 
 /* ---------- Spiel 1: Anziehen ---------- */
@@ -603,7 +624,7 @@ function buildChoices(){const max=Math.min(8,cnt.n+2);const opts=new Set([cnt.n]
     b.innerHTML=`<b>${v}</b><i>${'●'.repeat(v)}</i>`;b.onclick=()=>{if(cnt.busy)return;
       if(v===cnt.n){cnt.busy=true;countWin(b)}else{soft();b.classList.add('no');countTogether()}};$('#choices').appendChild(b)});popIn($('#choices'))}
 function countWin(el){cnt.wins++;celebrate(el||$('#field'),{shapes:['flake','star','dot'],colors:['#ffffff','#9fd6ff','#ffd43b','#c2adff']});
-  cheer((cnt.n===1?'Eine Schneeflocke':WORD[cnt.n].replace(/^./,c=>c.toUpperCase())+' Schneeflocken')+'! Super gemacht!');later(nextCount,3000)}
+  say(T.count(cnt.n));later(nextCount,3000)}
 function countTogether(){cnt.busy=true;say('Lass uns zusammen zählen!');const fl=[...document.querySelectorAll('.flake')];
   fl.forEach((b,i)=>later(()=>{fl.forEach(x=>x.classList.remove('hl'));b.classList.add('hl');blip(i+1);say(WORD[i+1]);const p=center(b);ring(p.x,p.y,'#7cc7ff',60)},1600+i*1000));
   later(()=>{fl.forEach(x=>x.classList.remove('hl'));say('Wie viele sind es?');cnt.busy=false},1600+fl.length*1000+300)}
@@ -618,8 +639,8 @@ function newCatRound(first){cat.busy=false;const n=Math.min(8,4+2*Math.floor(cat
   for(let i=0;i<n;i++){const room=document.createElement('div');room.className='room';const isCat=i===catAt,t=things[i%things.length];
     room.innerHTML=`<div class="in">${isCat?catSVG():'<span class="item">'+t[0]+'</span>'}</div><button class="door" style="--c:${DOORC[i%DOORC.length]}" aria-label="Tür"></button>`;
     room.querySelector('.door').onclick=()=>{if(cat.busy||room.classList.contains('open'))return;room.classList.add('open');noise(.25,900,300,.05,2);
-      if(isCat){cat.busy=true;cat.wins++;tone(880,.2,.2);tone(660,.3,.35);later(()=>{celebrate(room,{shapes:['heart','star','dot'],colors:['#ff8fb8','#ffd43b','#f4a259','#ffffff']});cheer('Miau! Da ist Mimi! Gefunden!')},700);later(()=>newCatRound(false),3600)}
-      else{blip();say('Oh, '+t[1]+'!')}};r.appendChild(room)}
+      if(isCat){cat.busy=true;cat.wins++;tone(880,.2,.2);tone(660,.3,.35);later(()=>{celebrate(room,{shapes:['heart','star','dot'],colors:['#ff8fb8','#ffd43b','#f4a259','#ffffff']});say('Miau! Da ist Mimi! Gefunden!')},700);later(()=>newCatRound(false),3600)}
+      else{blip();say(T.oh(t[1]))}};r.appendChild(room)}
   if(!first)popIn(r,'.room');
   say(first?'Mimi die Katze hat sich versteckt. Hinter welcher Tür ist sie?':'Mimi versteckt sich wieder. Wo ist sie?')}
 
@@ -641,7 +662,7 @@ function flip(c,it,pairs){if(mem.lock||c.classList.contains('up')||c.classList.c
   if(mem.open.length<2)return;mem.lock=true;const[a,b]=mem.open;
   if(a.dataset.k===b.dataset.k){later(()=>{a.classList.add('got');b.classList.add('got');mem.found++;mem.open=[];mem.lock=false;
       [a,b].forEach(x=>{const p=center(x);burst(p.x,p.y,{n:12,shapes:['star','dot'],speed:6,size:8,life:36})});tone(784,.3,0,'triangle',.1);tone(1175,.4,.1,'triangle',.1);
-      if(mem.found===pairs){later(()=>{celebrate($('#cards'),{n:40,shapes:['star','heart','confetti']});cheer('Alle Paare gefunden! Toll!')},500);mem.lvl++;later(()=>buildMemory(false),3800)}
+      if(mem.found===pairs){later(()=>{celebrate($('#cards'),{n:40,shapes:['star','heart','confetti']});say('Alle Paare gefunden! Toll!')},500);mem.lvl++;later(()=>buildMemory(false),3800)}
       else say('Ein Paar!')},650)}
   else later(()=>{soft();a.classList.remove('up');b.classList.remove('up');mem.open=[];mem.lock=false},1300)}
 
@@ -701,7 +722,7 @@ function paint(el,e){const col=mal.color,svg=el.ownerSVGElement;el.dataset.p=1;
 function drawPic(){$('#malbild').innerHTML=PICS[mal.pic]();mal.done=false;
   document.querySelectorAll('#malbild .rg').forEach(el=>el.addEventListener('click',e=>{paint(el,e);blip(rand(0,5));
     const all=[...document.querySelectorAll('#malbild .rg')];
-    if(!mal.done&&all.every(x=>x.dataset.p)){mal.done=true;later(()=>{celebrate($('#malbild'),{n:40,shapes:['star','heart','confetti','dot']});cheer('Was für ein schönes Bild!')},700)}}))}
+    if(!mal.done&&all.every(x=>x.dataset.p)){mal.done=true;later(()=>{celebrate($('#malbild'),{n:40,shapes:['star','heart','confetti','dot']});say('Was für ein schönes Bild!')},700)}}))}
 $('#malNext').onclick=()=>{mal.pic=(mal.pic+1)%PICS.length;blip();drawPic();popIn($('#malen'),'.malbild');say('Ein neues Bild!')};
 
 /* ---------- Spiel 6: Schatten ---------- */
@@ -718,7 +739,7 @@ function newShadow(){sh.busy=false;sh.miss=0;const k=sh.wins<4?3:4;const opts=sh
         const dx=ro.left+ro.width/2-(rb.left+rb.width/2),dy=ro.top+ro.height/2-(rb.top+rb.height/2);
         const fly=document.createElement('div');fly.className='shfly';fly.textContent=o[0];fly.style.left=(rb.left+rb.width/2)+'px';fly.style.top=(rb.top+rb.height/2)+'px';fly.style.fontSize=fs+'px';
         document.body.appendChild(fly);big.firstChild.style.visibility='hidden';
-        const done=()=>{fly.remove();big.firstChild.style.visibility='';b.classList.add('ok');celebrate(b,{shapes:['star','dot','heart']});cheer('Richtig! Das ist '+o[1]+'!');later(newShadow,2800)};
+        const done=()=>{fly.remove();big.firstChild.style.visibility='';b.classList.add('ok');celebrate(b,{shapes:['star','dot','heart']});say(T.shadowOk(o[1]));later(newShadow,2800)};
         if(RM){done();return}
         fly.animate([{transform:'translate(-50%,-50%)'},{transform:`translate(calc(-50% + ${dx*.5}px),calc(-50% + ${dy*.5-70}px)) scale(${(1+sc)/2*1.15}) rotate(-12deg)`},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${sc})`}],{duration:700,easing:'cubic-bezier(.45,0,.2,1)'}).onfinish=done}
       else{soft();sh.miss++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('Hmm, der passt nicht.');if(sh.miss>=2&&tb)tb.classList.add('hint')}};box.appendChild(b)});
@@ -737,16 +758,15 @@ function drawEis(){$('#bubble').innerHTML=eis.order.map(f=>`<span class="sc${eis
 function newOrder(first){eis.busy=false;eis.miss=0;document.querySelectorAll('.tub.hint').forEach(x=>x.classList.remove('hint'));
   const n=Math.min(3,1+Math.floor(eis.wins/2));eis.order=shuffle([...FL]).slice(0,n);eis.have=[];drawEis();
   if(!first)popIn($('#bubble'),'.sc');
-  const nm=eis.order.map(f=>f[1]);const txt=nm.length===1?nm[0]:nm.slice(0,-1).join(', ')+' und '+nm[nm.length-1];
-  say((first?'Hallo, ich bin Mimi! ':'')+'Ich möchte ein Eis mit '+txt+', bitte!')}
+  sayQ(T.order(eis.order.map(f=>f[1]),first))}
 function addScoop(f,b){if(eis.busy)return;
   if(eis.order.includes(f)&&!eis.have.includes(f)){eis.have.push(f);eis.fresh=true;b.classList.remove('hint');drawEis();blip(eis.have.length);say(f[1]);
     later(()=>{const s=$('#cone .scoop');if(s){const p=center(s);burst(p.x,p.y+20,{n:8,shapes:['dot'],colors:[f[0],'#ffffff'],speed:4,size:7,life:26,up:2})}},420);
     if(eis.have.length===eis.order.length){eis.busy=true;eis.wins++;
-      later(()=>{const c=$('#eisCat');c.classList.remove('happy');void c.offsetWidth;c.classList.add('happy');celebrate($('#cone'),{shapes:['heart','star','dot'],colors:['#ff8fb8','#ffd43b',f[0],'#ffffff']});cheer('Mmmh, lecker! Danke schön!')},800);
+      later(()=>{const c=$('#eisCat');c.classList.remove('happy');void c.offsetWidth;c.classList.add('happy');celebrate($('#cone'),{shapes:['heart','star','dot'],colors:['#ff8fb8','#ffd43b',f[0],'#ffffff']});say('Mmmh, lecker! Danke schön!')},800);
       later(()=>newOrder(false),3800)}}
-  else if(eis.have.includes(f)){soft();say(f[1]+' hast du schon!')}
-  else{soft();eis.miss++;const bb=$('#bubble');bb.classList.remove('shake');void bb.offsetWidth;bb.classList.add('shake');say('Hmm, '+f[1]+' hat Mimi nicht bestellt. Schau in die Blase!');
+  else if(eis.have.includes(f)){soft();say(T.hasAlready(f[1]))}
+  else{soft();eis.miss++;const bb=$('#bubble');bb.classList.remove('shake');void bb.offsetWidth;bb.classList.add('shake');say(T.notOrdered(f[1]));
     if(eis.miss>=2){const need=eis.order.find(x=>!eis.have.includes(x));const tubs=[...document.querySelectorAll('.tub')];const tb=tubs[FL.indexOf(need)];if(tb)tb.classList.add('hint')}}}
 
 /* ---------- Spiel 8: Musik ---------- */
@@ -771,7 +791,7 @@ function simonRound(fresh){mus.listen=false;if(fresh!==false)mus.seq=Array.from(
   mus.seq.forEach((n,k)=>later(()=>{note(n);lit(n)},1900+k*750));
   later(()=>{mus.listen=true;mus.pos=0},1900+mus.seq.length*750)}
 function simonTap(i){if(!mus.listen)return;
-  if(i===mus.seq[mus.pos]){mus.pos++;if(mus.pos===mus.seq.length){mus.listen=false;later(()=>{celebrate($('#xylo'),{shapes:['star','dot','confetti'],colors:BARC});cheer('Super! Genau richtig!');mus.len=Math.min(6,mus.len+1)},500);later(()=>simonRound(true),3200)}}
+  if(i===mus.seq[mus.pos]){mus.pos++;if(mus.pos===mus.seq.length){mus.listen=false;later(()=>{celebrate($('#xylo'),{shapes:['star','dot','confetti'],colors:BARC});say('Super! Genau richtig!');mus.len=Math.min(6,mus.len+1)},500);later(()=>simonRound(true),3200)}}
   else{mus.listen=false;later(()=>{soft();simonRound(false)},500)}}
 
 /* ---------- Spiel 9: Ballons ---------- */
@@ -781,7 +801,7 @@ const BP='M50 4C78 4 94 26 94 52C94 82 70 104 53 110H47C30 104 6 82 6 52C6 26 22
 function balloonSVG(c){return `<svg viewBox="0 0 100 160"><path d="${BP}" fill="${c}"/><path d="${BP}" fill="url(#gBal)"/><ellipse cx="33" cy="32" rx="10" ry="17" fill="#fff" opacity=".62" transform="rotate(-28 33 32)"/><circle cx="26" cy="58" r="3.6" fill="#fff" opacity=".45"/><path d="M44 110H56L53 119H47Z" fill="${c}"/><path d="M44 110H56L53 119H47Z" fill="#1a0f40" opacity=".18"/><path d="M50 119q-9 9 0 18t0 20" stroke="#9a8fc0" stroke-width="1.8" fill="none"/></svg>`}
 function initBallons(){$('#bfield').innerHTML='';bal.target=-1;newTarget();every(spawnBalloon,950)}
 function drawTarget(){const c=BC[bal.target];$('#bTarget').innerHTML=`<span class="mini">${balloonSVG(c[0])}</span>`+[0,1,2,3,4].map(k=>`<span class="dot${k<bal.hits?' on':''}">${STAR_SVG}</span>`).join('')}
-function newTarget(){let t;do{t=rand(0,BC.length-1)}while(t===bal.target);bal.target=t;bal.hits=0;bal.busy=false;drawTarget();say('Tippe die '+BC[t][2]+' Ballons!')}
+function newTarget(){let t;do{t=rand(0,BC.length-1)}while(t===bal.target);bal.target=t;bal.hits=0;bal.busy=false;drawTarget();say(T.tapBalloons(BC[t][2]))}
 function dropString(r){if(RM)return;const d=document.createElement('div');d.className='fallstr';d.innerHTML='<svg viewBox="0 0 18 50"><path d="M9 0q-8 9 0 18t0 20" stroke="#9a8fc0" stroke-width="2" fill="none"/></svg>';
   d.style.left=(r.left+r.width/2-9)+'px';d.style.top=(r.top+r.height*.72)+'px';document.body.appendChild(d);
   d.animate([{transform:'none',opacity:1},{transform:'translateY(260px) rotate(60deg)',opacity:0}],{duration:1000,easing:'cubic-bezier(.5,0,.9,.6)'}).onfinish=()=>d.remove()}
@@ -798,8 +818,8 @@ function spawnBalloon(){const f=$('#bfield');if(f.children.length>9)return;
       burst(x,y,{n:16,shapes:['confetti','dot'],colors:[BC[c][0],'#ffffff',BC[c][0]],speed:7,size:9,life:56});
       ring(x,y,BC[c][0],80);dropString(r)},RM?0:70);
     if(c===bal.target&&!bal.busy){bal.hits++;drawTarget();blip(bal.hits);
-      if(bal.hits===5){bal.busy=true;later(()=>{celebrate($('#bTarget'),{shapes:['star','confetti','dot'],colors:[BC[c][0],'#ffd43b','#ffffff']});cheer('Super! Alle '+BC[c][2]+' Ballons!')},200);later(newTarget,2900)}}
-    else if(c!==bal.target)say('Der ist '+BC[c][1].toLowerCase()+'.')};
+      if(bal.hits===5){bal.busy=true;later(()=>{celebrate($('#bTarget'),{shapes:['star','confetti','dot'],colors:[BC[c][0],'#ffd43b','#ffffff']});say(T.allBalloons(BC[c][2]))},200);later(newTarget,2900)}}
+    else if(c!==bal.target)say(T.isColor(BC[c][1]))};
   f.appendChild(b)}
 
 /* ---------- Spiel 10: Puzzle ---------- */
@@ -830,7 +850,7 @@ function pzTap(pos){if(pz.busy)return;const tiles=[...$('#pzGrid').children];
   tiles[a].animate([{transform:'none'},{transform:`translate(${dx/2}px,${dy/2-30}px) scale(1.14) rotate(-4deg)`},{transform:`translate(${dx}px,${dy}px)`}],opt);
   tiles[b].animate([{transform:'none'},{transform:`translate(${-dx/2}px,${-dy/2+14}px) scale(.9)`},{transform:`translate(${-dx}px,${-dy}px)`}],opt).onfinish=fin}
 function checkPz(){if(pz.order.every((v,i)=>v===i)){pz.busy=true;pz.lvl++;const g=$('#pzGrid');g.classList.add('done');
-  later(()=>{celebrate(g,{n:40,shapes:['star','heart','confetti']});cheer('Das Bild ist fertig! Toll gemacht!')},600);later(()=>newPuzzle(false),4000)}}
+  later(()=>{celebrate(g,{n:40,shapes:['star','heart','confetti']});say('Das Bild ist fertig! Toll gemacht!')},600);later(()=>newPuzzle(false),4000)}}
 </script>
 </body>
 </html>
